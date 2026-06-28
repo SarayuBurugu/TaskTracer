@@ -1,0 +1,3 @@
+/* Register uses the same design tokens as Login.module.css */
+/* This file exists so Register can be independently themed later */
+@import '../Login/Login.module.css';

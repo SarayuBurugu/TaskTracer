@@ -1,0 +1,110 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+}
+
+.card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--ease-normal), box-shadow var(--ease-normal), border-color var(--ease-normal);
+  cursor: default;
+  animation: fadeIn 0.4s ease both;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+}
+
+/* subtle top glow strip */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  opacity: 0.9;
+}
+
+.total::before    { background: var(--primary-mid); }
+.pending::before  { background: var(--warning); }
+.inProgress::before { background: var(--info); }
+.completed::before  { background: var(--success); }
+.highPriority::before { background: var(--danger); }
+
+/* faint radial glow in bottom-right corner */
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.total::after     { background: var(--primary-mid); }
+.pending::after   { background: var(--warning); }
+.inProgress::after  { background: var(--info); }
+.completed::after   { background: var(--success); }
+.highPriority::after { background: var(--danger); }
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iconBox {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.total .iconBox     { background: rgba(139, 92, 246, 0.12); color: var(--primary-mid); }
+.pending .iconBox   { background: rgba(245, 158, 11, 0.12); color: var(--warning); }
+.inProgress .iconBox { background: rgba(59, 130, 246, 0.12); color: var(--info); }
+.completed .iconBox  { background: rgba(16, 185, 129, 0.12); color: var(--success); }
+.highPriority .iconBox { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+
+.trendBadge {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  background: var(--border-subtle);
+}
+
+.value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-primary);
+  letter-spacing: -1px;
+}
+
+.label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.2px;
+}

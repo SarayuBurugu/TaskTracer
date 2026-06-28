@@ -1,0 +1,64 @@
+.skeleton {
+  background: var(--bg-glass);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  height: 220px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeletonHeader {
+  height: 20px;
+  width: 70%;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 25%,
+    var(--bg-glass-hover) 50%,
+    var(--border-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-md);
+}
+
+.skeletonBody {
+  height: 14px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 25%,
+    var(--bg-glass-hover) 50%,
+    var(--border-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.skeletonBodyShort {
+  composes: skeletonBody;
+  width: 55%;
+}
+
+.skeletonBadges {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.skeletonBadge {
+  height: 24px;
+  width: 70px;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 25%,
+    var(--bg-glass-hover) 50%,
+    var(--border-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 20px;
+}

@@ -1,0 +1,21 @@
+.toggleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--bg-glass);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.toggleBtn:hover {
+  background: var(--bg-glass-hover);
+  transform: rotate(20deg);
+  box-shadow: var(--shadow-md);
+}
