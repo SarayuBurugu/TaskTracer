@@ -34,6 +34,7 @@ const Home = () => {
   const [filters, setFilters] = useState({
     priority: searchParams.get('priority') || 'All',
     status: searchParams.get('status') || 'All',
+    category: searchParams.get('category') || 'All',
     sort: 'newest',
   });
   const [page, setPage] = useState(1);
@@ -49,7 +50,8 @@ const Home = () => {
   useEffect(() => {
     const priority = searchParams.get('priority') || 'All';
     const status = searchParams.get('status') || 'All';
-    setFilters((prev) => ({ ...prev, priority, status }));
+    const category = searchParams.get('category') || 'All';
+    setFilters((prev) => ({ ...prev, priority, status, category }));
     setPage(1);
   }, [searchParams]);
 
@@ -60,6 +62,7 @@ const Home = () => {
         search: searchTerm,
         priority: filters.priority,
         status: filters.status,
+        category: filters.category,
         sort: filters.sort,
         page,
       });
@@ -67,15 +70,6 @@ const Home = () => {
     return () => clearTimeout(timer);
   }, [searchTerm, filters, page, fetchTasks]);
 
-  // keyboard shortcuts
-  useEffect(() => {
-    const handleKey = (e) => {
-      if (e.ctrlKey && e.key === 'n') { e.preventDefault(); openCreateModal(); }
-      if (e.ctrlKey && e.key === 'k') { e.preventDefault(); searchRef.current?.focus(); }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, []);
 
   const openCreateModal = () => { setEditingTask(null); setModalOpen(true); };
   const openEditModal = (task) => { setEditingTask(task); setModalOpen(true); };
@@ -86,6 +80,7 @@ const Home = () => {
       search: searchTerm,
       priority: filters.priority,
       status: filters.status,
+      category: filters.category,
       sort: filters.sort,
       page,
     });

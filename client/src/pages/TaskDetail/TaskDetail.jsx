@@ -8,13 +8,14 @@ import {
   HiClock,
   HiRefresh,
   HiExclamation,
+  HiCheckCircle,
 } from 'react-icons/hi';
 import taskService from '../../services/taskService';
 import TaskModal from '../../components/TaskModal/TaskModal';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import Badge from '../../components/Badge/Badge';
 import Loader from '../../components/Loader/Loader';
-import { PRIORITY_COLORS, STATUS_COLORS } from '../../utils/constants';
+import { PRIORITY_COLORS, STATUS_COLORS, CATEGORY_COLORS } from '../../utils/constants';
 import { formatDate, isOverdue } from '../../utils/helpers';
 import useTasks from '../../hooks/useTasks';
 import styles from './TaskDetail.module.css';
@@ -67,6 +68,19 @@ const TaskDetail = () => {
     }
   };
 
+  const handleToggleSubtask = async (subtaskIndex) => {
+    if (!task) return;
+    const updatedSubtasks = task.subtasks.map((st, idx) =>
+      idx === subtaskIndex ? { ...st, completed: !st.completed } : st
+    );
+    try {
+      setTask((prev) => ({ ...prev, subtasks: updatedSubtasks }));
+      await taskService.updateTask(task._id, { subtasks: updatedSubtasks });
+    } catch {
+      fetchTask(); // revert on failure
+    }
+  };
+
   const handleDelete = async () => {
     try {
       await deleteTask(id);
@@ -93,6 +107,9 @@ const TaskDetail = () => {
   }
 
   const overdue = isOverdue(task.dueDate, task.status);
+  const totalSubtasks = task.subtasks?.length || 0;
+  const completedSubtasks = task.subtasks?.filter((s) => s.completed).length || 0;
+  const subtaskPercentage = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
   return (
     <div className={styles.page}>
@@ -110,6 +127,7 @@ const TaskDetail = () => {
           <div className={styles.badgeRow}>
             <Badge label={task.priority} color={PRIORITY_COLORS[task.priority]} />
             <Badge label={task.status} color={STATUS_COLORS[task.status]} />
+            <Badge label={task.category || 'Work'} color={CATEGORY_COLORS[task.category || 'Work']} />
             {overdue && (
               <span className={styles.overdueTag}>
                 <HiExclamation /> Overdue
@@ -142,6 +160,43 @@ const TaskDetail = () => {
             <p className={styles.sectionLabel}>Description</p>
             <p className={styles.description}>{task.description}</p>
           </div>
+
+          {/* Subtasks Checklist */}
+          {totalSubtasks > 0 && (
+            <div className={styles.section}>
+              <p className={styles.sectionLabel}>Checklist / Subtasks</p>
+              
+              <div className={styles.subtaskProgressWrapper}>
+                <span className={styles.subtaskProgressText}>
+                  {completedSubtasks} of {totalSubtasks} completed ({subtaskPercentage}%)
+                </span>
+                <div className={styles.detailProgressTrack}>
+                  <div
+                    className={styles.detailProgressBar}
+                    style={{ width: `${subtaskPercentage}%` }}
+                  />
+                </div>
+              </div>
+
+              <ul className={styles.subtasksList}>
+                {task.subtasks.map((st, idx) => (
+                  <li key={st._id || idx} className={styles.subtaskItem}>
+                    <label className={styles.subtaskLabel}>
+                      <input
+                        type="checkbox"
+                        checked={st.completed}
+                        onChange={() => handleToggleSubtask(idx)}
+                        className={styles.subtaskCheckbox}
+                      />
+                      <span className={`${styles.subtaskTitle} ${st.completed ? styles.subtaskCompleted : ''}`}>
+                        {st.title}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Meta grid */}
           <div className={styles.metaGrid}>

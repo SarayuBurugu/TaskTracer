@@ -1,5 +1,6 @@
 export const PRIORITIES = ['Low', 'Medium', 'High'];
 export const STATUSES = ['Pending', 'In Progress', 'Completed'];
+export const CATEGORIES = ['Work', 'Personal', 'Shopping', 'Health', 'Finance', 'Other'];
 
 export const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest First' },
@@ -20,9 +21,15 @@ export const STATUS_COLORS = {
   Completed: 'var(--status-completed)',
 };
 
-// keyboard shortcut config
+export const CATEGORY_COLORS = {
+  Work: '#3b82f6',
+  Personal: '#8b5cf6',
+  Shopping: '#ec4899',
+  Health: '#10b981',
+  Finance: '#f59e0b',
+  Other: '#6b7280',
+};
+
 export const SHORTCUTS = {
-  NEW_TASK: { key: 'n', ctrl: true, label: 'Ctrl+N' },
-  SEARCH: { key: 'k', ctrl: true, label: 'Ctrl+K' },
   CLOSE: { key: 'Escape', ctrl: false, label: 'Esc' },
 };

@@ -1,7 +1,24 @@
 const mongoose = require('mongoose');
 
+const subtaskSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: [true, 'Subtask title is required'],
+    trim: true,
+  },
+  completed: {
+    type: Boolean,
+    default: false,
+  },
+});
+
 const taskSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
     title: {
       type: String,
       required: [true, 'Title is required'],
@@ -34,9 +51,18 @@ const taskSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'Due date is required'],
     },
+    category: {
+      type: String,
+      enum: {
+        values: ['Work', 'Personal', 'Shopping', 'Health', 'Finance', 'Other'],
+        message: '{VALUE} is not a valid category',
+      },
+      default: 'Work',
+    },
+    subtasks: [subtaskSchema],
   },
   {
-    timestamps: true, // adds createdAt and updatedAt automatically
+    timestamps: true,
   }
 );
 

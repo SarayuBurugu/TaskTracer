@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { HiPencil, HiTrash, HiCalendar, HiClock } from 'react-icons/hi';
+import { HiPencil, HiTrash, HiCalendar, HiClock, HiCheckCircle } from 'react-icons/hi';
 import Badge from '../Badge/Badge';
-import { PRIORITY_COLORS, STATUS_COLORS } from '../../utils/constants';
+import { PRIORITY_COLORS, STATUS_COLORS, CATEGORY_COLORS } from '../../utils/constants';
 import { formatDate, isOverdue, truncateText } from '../../utils/helpers';
 import styles from './TaskCard.module.css';
 
@@ -14,6 +14,10 @@ const priorityClassMap = {
 const TaskCard = ({ task, onEdit, onDelete }) => {
   const overdue = isOverdue(task.dueDate, task.status);
   const isCompleted = task.status === 'Completed';
+
+  const totalSubtasks = task.subtasks?.length || 0;
+  const completedSubtasks = task.subtasks?.filter((s) => s.completed).length || 0;
+  const subtaskPercentage = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0;
 
   const handleEdit = (e) => {
     e.preventDefault(); // don't navigate
@@ -53,7 +57,26 @@ const TaskCard = ({ task, onEdit, onDelete }) => {
         <div className={styles.badges}>
           <Badge label={task.priority} color={PRIORITY_COLORS[task.priority]} />
           <Badge label={task.status} color={STATUS_COLORS[task.status]} />
+          <Badge label={task.category || 'Work'} color={CATEGORY_COLORS[task.category || 'Work']} />
         </div>
+
+        {/* Subtask checklist summary */}
+        {totalSubtasks > 0 && (
+          <div className={styles.subtaskSummary}>
+            <div className={styles.subtaskText}>
+              <HiCheckCircle className={styles.subtaskIcon} />
+              <span>
+                {completedSubtasks} of {totalSubtasks} subtasks ({subtaskPercentage}%)
+              </span>
+            </div>
+            <div className={styles.miniProgressTrack}>
+              <div
+                className={styles.miniProgressBar}
+                style={{ width: `${subtaskPercentage}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         <div className={styles.meta}>
           <div className={styles.metaRow}>

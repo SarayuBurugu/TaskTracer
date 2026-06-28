@@ -1,4 +1,4 @@
-import { PRIORITIES, STATUSES, SORT_OPTIONS } from '../../utils/constants';
+import { PRIORITIES, STATUSES, CATEGORIES, SORT_OPTIONS } from '../../utils/constants';
 import styles from './FilterBar.module.css';
 
 const FilterBar = ({ filters, onFilterChange }) => {
@@ -32,6 +32,20 @@ const FilterBar = ({ filters, onFilterChange }) => {
         {STATUSES.map((s) => (
           <option key={s} value={s}>
             {s}
+          </option>
+        ))}
+      </select>
+
+      <select
+        className={styles.select}
+        value={filters.category || 'All'}
+        onChange={(e) => handleChange('category', e.target.value)}
+        aria-label="Filter by category"
+      >
+        <option value="All">All Categories</option>
+        {CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {c}
           </option>
         ))}
       </select>

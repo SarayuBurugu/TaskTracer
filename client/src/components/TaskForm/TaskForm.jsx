@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { PRIORITIES, STATUSES } from '../../utils/constants';
+import { PRIORITIES, STATUSES, CATEGORIES } from '../../utils/constants';
 import { getTodayString } from '../../utils/helpers';
+import { HiPlus, HiTrash } from 'react-icons/hi';
 import styles from './TaskForm.module.css';
 
 const emptyForm = {
@@ -9,11 +10,14 @@ const emptyForm = {
   priority: 'Medium',
   status: 'Pending',
   dueDate: '',
+  category: 'Work',
+  subtasks: [],
 };
 
 const TaskForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const titleRef = useRef(null);
 
   // pre-fill form when editing
@@ -27,6 +31,8 @@ const TaskForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
         dueDate: initialData.dueDate
           ? initialData.dueDate.split('T')[0]
           : '',
+        category: initialData.category || 'Work',
+        subtasks: initialData.subtasks || [],
       });
     } else {
       setForm(emptyForm);
@@ -55,6 +61,32 @@ const TaskForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     // clear error on change
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
+  };
+
+  const addSubtask = (e) => {
+    e.preventDefault();
+    if (!newSubtaskTitle.trim()) return;
+    setForm((prev) => ({
+      ...prev,
+      subtasks: [...prev.subtasks, { title: newSubtaskTitle.trim(), completed: false }],
+    }));
+    setNewSubtaskTitle('');
+  };
+
+  const removeSubtask = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      subtasks: prev.subtasks.filter((_, i) => i !== index),
+    }));
+  };
+
+  const toggleSubtaskCompletion = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      subtasks: prev.subtasks.map((st, i) =>
+        i === index ? { ...st, completed: !st.completed } : st
+      ),
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -145,22 +177,86 @@ const TaskForm = ({ initialData, onSubmit, onCancel, isSubmitting }) => {
         </div>
       </div>
 
-      {/* Due Date */}
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="task-due">
-          Due Date *
-        </label>
-        <input
-          id="task-due"
-          type="date"
-          className={`${styles.input} ${errors.dueDate ? styles.error : ''}`}
-          value={form.dueDate}
-          min={getTodayString()}
-          onChange={(e) => handleChange('dueDate', e.target.value)}
-        />
-        {errors.dueDate && (
-          <span className={styles.errorMsg}>{errors.dueDate}</span>
+      {/* Category + Due Date row */}
+      <div className={styles.fieldGroup}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="task-category">
+            Category
+          </label>
+          <select
+            id="task-category"
+            className={styles.select}
+            value={form.category}
+            onChange={(e) => handleChange('category', e.target.value)}
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="task-due">
+            Due Date *
+          </label>
+          <input
+            id="task-due"
+            type="date"
+            className={`${styles.input} ${errors.dueDate ? styles.error : ''}`}
+            value={form.dueDate}
+            min={getTodayString()}
+            onChange={(e) => handleChange('dueDate', e.target.value)}
+          />
+          {errors.dueDate && (
+            <span className={styles.errorMsg}>{errors.dueDate}</span>
+          )}
+        </div>
+      </div>
+
+      {/* Subtasks Section */}
+      <div className={styles.subtasksSection}>
+        <label className={styles.label}>Subtasks / Checklist</label>
+        
+        {form.subtasks.length > 0 && (
+          <ul className={styles.subtaskList}>
+            {form.subtasks.map((subtask, index) => (
+              <li key={index} className={styles.subtaskItem}>
+                <input
+                  type="checkbox"
+                  checked={subtask.completed}
+                  onChange={() => toggleSubtaskCompletion(index)}
+                  className={styles.subtaskCheckbox}
+                />
+                <span className={`${styles.subtaskTitle} ${subtask.completed ? styles.subtaskCompleted : ''}`}>
+                  {subtask.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeSubtask(index)}
+                  className={styles.removeSubtaskBtn}
+                  title="Remove subtask"
+                >
+                  <HiTrash />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
+
+        <div className={styles.subtaskInputRow}>
+          <input
+            type="text"
+            placeholder="Add subtask details..."
+            value={newSubtaskTitle}
+            onChange={(e) => setNewSubtaskTitle(e.target.value)}
+            className={styles.subtaskInput}
+          />
+          <button type="button" onClick={addSubtask} className={styles.addSubtaskBtn}>
+            <HiPlus /> Add
+          </button>
+        </div>
       </div>
 
       {/* Actions */}

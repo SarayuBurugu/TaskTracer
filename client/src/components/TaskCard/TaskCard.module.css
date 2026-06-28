@@ -111,6 +111,41 @@
 
 .overdueText { color: var(--danger); font-weight: 600; }
 
+.subtaskSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.subtaskText {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.subtaskIcon {
+  color: var(--primary-mid);
+  font-size: 0.9rem;
+}
+
+.miniProgressTrack {
+  height: 4px;
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  width: 100%;
+}
+
+.miniProgressBar {
+  height: 100%;
+  background: var(--primary-mid);
+  border-radius: var(--radius-full);
+  transition: width var(--ease-normal);
+}
+
 /* ---- ACTIONS (not part of the link) ---- */
 .cardActions {
   display: flex;

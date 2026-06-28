@@ -217,3 +217,84 @@
   .editBtn, .deleteBtn { flex: 1; justify-content: center; }
   .cardBody { padding: var(--sp-5); }
 }
+
+.subtaskProgressWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--sp-4);
+  background: var(--bg-elevated);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.subtaskProgressText {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.detailProgressTrack {
+  height: 6px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  width: 100%;
+}
+
+.detailProgressBar {
+  height: 100%;
+  background: var(--primary);
+  border-radius: var(--radius-full);
+  transition: width var(--ease-spring);
+}
+
+.subtasksList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--sp-2);
+}
+
+.subtaskItem {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: background var(--ease-fast);
+}
+
+.subtaskItem:hover {
+  background: var(--bg-glass-hover);
+}
+
+.subtaskLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.subtaskCheckbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.subtaskTitle {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  transition: color var(--ease-fast);
+}
+
+.subtaskCompleted {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+

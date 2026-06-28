@@ -1,13 +1,15 @@
+const mongoose = require('mongoose');
 const Task = require('../models/Task');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 
-// @desc    Get all tasks with search, filter, sort, pagination
+// @desc    Get all tasks with search, filter, sort, pagination (scoped to user)
 // @route   GET /api/tasks
 const getAllTasks = asyncHandler(async (req, res) => {
-  const { search, priority, status, sort, page = 1, limit = 12 } = req.query;
+  const { search, priority, status, category, sort, page = 1, limit = 12 } = req.query;
 
-  const query = {};
+  // Always scope tasks to the logged-in user
+  const query = { user: req.user._id };
 
   // search by title (case-insensitive)
   if (search) {
@@ -24,12 +26,16 @@ const getAllTasks = asyncHandler(async (req, res) => {
     query.status = status;
   }
 
+  // filter by category
+  if (category && category !== 'All') {
+    query.category = category;
+  }
+
   // figure out sort order
   let sortOption = { createdAt: -1 }; // default: newest first
   if (sort === 'oldest') sortOption = { createdAt: 1 };
   if (sort === 'dueDate') sortOption = { dueDate: 1 };
   if (sort === 'priority') {
-    // custom sort: High > Medium > Low
     sortOption = { priority: -1, createdAt: -1 };
   }
 
@@ -40,8 +46,9 @@ const getAllTasks = asyncHandler(async (req, res) => {
     Task.countDocuments(query),
   ]);
 
-  // grab stats for the dashboard (always based on all tasks, not filtered)
+  // grab stats for the dashboard scoped to the current user
   const stats = await Task.aggregate([
+    { $match: { user: req.user._id } },
     {
       $group: {
         _id: null,
@@ -86,7 +93,7 @@ const getAllTasks = asyncHandler(async (req, res) => {
 // @desc    Get single task
 // @route   GET /api/tasks/:id
 const getTaskById = asyncHandler(async (req, res) => {
-  const task = await Task.findById(req.params.id);
+  const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
 
   if (!task) {
     throw new ApiError(404, 'Task not found');
@@ -98,23 +105,29 @@ const getTaskById = asyncHandler(async (req, res) => {
 // @desc    Create task
 // @route   POST /api/tasks
 const createTask = asyncHandler(async (req, res) => {
-  const task = await Task.create(req.body);
+  // Associate new task with logged in user
+  const taskData = { ...req.body, user: req.user._id };
+  const task = await Task.create(taskData);
   res.status(201).json({ success: true, data: task });
 });
 
 // @desc    Update task
 // @route   PUT /api/tasks/:id
 const updateTask = asyncHandler(async (req, res) => {
-  let task = await Task.findById(req.params.id);
+  let task = await Task.findOne({ _id: req.params.id, user: req.user._id });
 
   if (!task) {
     throw new ApiError(404, 'Task not found');
   }
 
-  task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
+  task = await Task.findOneAndUpdate(
+    { _id: req.params.id, user: req.user._id },
+    req.body,
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
 
   res.status(200).json({ success: true, data: task });
 });
@@ -122,13 +135,13 @@ const updateTask = asyncHandler(async (req, res) => {
 // @desc    Delete task
 // @route   DELETE /api/tasks/:id
 const deleteTask = asyncHandler(async (req, res) => {
-  const task = await Task.findById(req.params.id);
+  const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
 
   if (!task) {
     throw new ApiError(404, 'Task not found');
   }
 
-  await Task.findByIdAndDelete(req.params.id);
+  await Task.findOneAndDelete({ _id: req.params.id, user: req.user._id });
 
   res.status(200).json({ success: true, data: {}, message: 'Task deleted' });
 });

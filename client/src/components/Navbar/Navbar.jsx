@@ -19,16 +19,7 @@ const Navbar = ({ theme, onToggleTheme }) => {
       <div className={styles.right}>
         {user && (
           <>
-            <div className={styles.hints}>
-              <span className={styles.hint}>
-                <span className={styles.kbd}>Ctrl K</span> Search
-              </span>
-              <span className={styles.hint}>
-                <span className={styles.kbd}>Ctrl N</span> New task
-              </span>
-            </div>
 
-            <div className={styles.divider} />
 
             <div className={styles.userSection}>
               <div className={styles.avatar} title={user.name}>{initials}</div>
